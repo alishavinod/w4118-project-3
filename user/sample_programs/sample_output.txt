@@ -1,0 +1,60 @@
+pstrace_enable: 4118
+stopped: 4118
+Running
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+sleeping
+awake!
+stopping
+Done
+cpu=5 pid=4118 tid=4118 comm=traced_process state=4
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=1
+cpu=5 pid=4118 tid=4118 comm=traced_process state=3
+cpu=5 pid=4118 tid=4118 comm=traced_process state=0
+cpu=5 pid=4118 tid=4118 comm=traced_process state=32
+cpu=5 pid=4118 tid=4118 comm=traced_process state=16

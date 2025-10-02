@@ -1,0 +1,135 @@
+Part 5:
+Enter your answer in the designated location. Do NOT remove lines that start
+with '='.
+
+================================== Q1 start ===================================
+1. Give bootlin URLs showing the file and line number at which you inserted a
+pstrace_add() call to trace when a process's state changed to each of the
+following states (if you inserted a call in more than one place, add another
+link on a new line below):
+
+TASK_RUNNING: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+
+
+TASK_RUNNABLE: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+
+
+TASK_INTERRUPTIBLE: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer] 
+
+
+TASK_UNINTERRUPTIBLE: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+
+
+_TASK_STOPPED: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+
+
+EXIT_ZOMBIE: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+
+
+EXIT_DEAD: 
+https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+
+
+=================================== Q1 end ====================================
+
+
+================================== Q2 start ===================================
+2. Which state change(s) can be directly caused by interrupts (i.e. an interrupt
+handler will change the __state field)? If your answer involves more than one
+state change, add another change on a new line below, following the same format.
+
+[STATE] -> [STATE]
+
+=================================== Q2 end ====================================
+
+
+================================== Q3 start ===================================
+3. Which state change(s) can only be caused by the running process itself (i.e.
+current will change its own __state field)? If your answer involves more than
+one state change, add another change on a new line below, following the same
+format.
+
+[STATE] -> [STATE]
+
+=================================== Q3 end ====================================
+
+
+================================== Q4 start ===================================
+4. Which state change(s) always involves or results in the current running
+process calling schedule()? If your answer involves more than one state change,
+add another change on a new line below, following the same format.
+
+[STATE] -> [STATE]
+
+=================================== Q4 end ====================================
+
+
+================================== Q5 start ===================================
+5. There are 3 tasks with respective pid values 1150, 1152, and 1154. They
+are run in the following order on a CPU: pid 1150, 1152, 1154, 1152, 1150, 1154.
+In __schedule(), there are two variables, prev and next. Each of these variables
+is a pointer to a struct task_struct.
+
+a. When each task starts running, what will be the respective PIDs for prev and
+next? For any prev or next that cannot be known from the information provided,
+indicate your answer as UNKNOWN.
+
+1150:
+prev = /* your answer */
+next = /* your answer */
+
+1152:
+prev = /* your answer */
+next = /* your answer */
+
+1154:
+prev = /* your answer */
+next = /* your answer */
+
+1152:
+prev = /* your answer */
+next = /* your answer */
+
+1150:
+prev = /* your answer */
+next = /* your answer */
+
+1154:
+prev = /* your answer */
+next = /* your answer */
+
+b. When each task stops running, what will be the respective PIDs for prev and
+next? For any prev or next that cannot be known from the information provided,
+indicate your answer as UNKNOWN.
+
+1150:
+prev = /* your answer */
+next = /* your answer */
+
+1152:
+prev = /* your answer */
+next = /* your answer */
+
+1154:
+prev = /* your answer */
+next = /* your answer */
+
+1152:
+prev = /* your answer */
+next = /* your answer */
+
+1150:
+prev = /* your answer */
+next = /* your answer */
+
+1154:
+prev = /* your answer */
+next = /* your answer */
+
+=================================== Q5 end ====================================
