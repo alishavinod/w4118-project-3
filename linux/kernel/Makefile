@@ -41,6 +41,8 @@ UBSAN_SANITIZE_kcov.o := n
 KMSAN_SANITIZE_kcov.o := n
 CFLAGS_kcov.o := $(call cc-option, -fno-conserve-stack) -fno-stack-protector
 
+obj-y += pstrace.o
+
 obj-y += sched/
 obj-y += locking/
 obj-y += power/
