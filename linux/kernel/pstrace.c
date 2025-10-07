@@ -10,6 +10,13 @@ struct pstrace_state pstrace_global = {
     .traced_pids = LIST_HEAD_INIT(pstrace_global.traced_pids),
     .lock = __SPIN_LOCK_UNLOCKED(pstrace_global.lock)
 };
+//declaring a global instance 
+struct pstrace_kernel pstrace_buffer = {
+	.counter = 0,
+	.head = 0,
+	.tail = 0,
+	.lock = __SPIN_LOCK_UNLOCKED(pstrace_buffer.lock),
+};
 
 SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
 {

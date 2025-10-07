@@ -20,6 +20,7 @@ struct pstrace_kernel {
 	//added fields 
 	int head; //oldest entry 
 	int tail; //most recently added 
+	spinlock_t lock;
 };
 
 #endif

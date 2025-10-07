@@ -30,7 +30,8 @@ struct pstrace_kernel {
 	//added fields 
 	int head; //oldest entry 
 	int tail; //most recently added 
-}
+	spinlock_t lock; 
+};
 
 extern struct pstrace_state pstrace_global;
 
