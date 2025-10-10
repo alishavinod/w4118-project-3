@@ -8,19 +8,19 @@
 #define PSTRACE_DISABLE_SYSCALL 468
 
 struct pstrace {
-	int cpu;
-	char comm[16];
-	long state;
-	pid_t pid;
-	pid_t tid;
+    int cpu;
+    char comm[16];
+    long state;
+    pid_t pid;
+    pid_t tid;
 };
+
 struct pstrace_kernel {
-	struct pstrace entry[PSTRACE_BUF_SIZE];
-	long counter; 
-	//added fields 
-	int head; //oldest entry 
-	int tail; //most recently added 
-	spinlock_t lock;
+    struct pstrace entry[PSTRACE_BUF_SIZE];
+    long counter;
+    int head;
+    int tail;
+    spinlock_t lock;
 };
 
 #endif

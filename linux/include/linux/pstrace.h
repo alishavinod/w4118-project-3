@@ -4,33 +4,28 @@
 
 #include <linux/types.h>
 #include <linux/spinlock.h>
-#include <linux/list.h>
 
-struct pstrace_entry {
+struct pstrace {
+    int cpu;
+    char comm[16];
+    long state;
     pid_t pid;
-    struct list_head list;
+    pid_t tid;
+};
+
+struct pstrace_kernel {
+    struct pstrace entry[PSTRACE_BUF_SIZE];
+    long counter;
+    int head;
+    int tail;
+    spinlock_t lock;
 };
 
 struct pstrace_state {
     bool enabled;
     bool trace_all;
-    struct list_head traced_pids;
+    pid_t traced_tgid;
     spinlock_t lock;
-};
-struct pstrace {
-	int cpu;
-	char comm[16];
-	long state;
-	pid_t pid;
-	pid_t tid;
-};
-struct pstrace_kernel {
-	struct pstrace entry[PSTRACE_BUF_SIZE];
-	long counter; 
-	//added fields 
-	int head; //oldest entry 
-	int tail; //most recently added 
-	spinlock_t lock; 
 };
 
 extern struct pstrace_state pstrace_global;
