@@ -9,6 +9,7 @@
 #include <linux/spinlock.h>
 #include <linux/string.h>
 
+
 struct pstrace_state pstrace_global = {
     .enabled = false,
     .trace_all = false,
@@ -148,7 +149,11 @@ void pstrace_add(struct task_struct *p, long stateoption)
         spin_unlock(&pstrace_global.lock);
         return;
     }
-
+	/*Only log meaningful change in states*/
+	if(!(stateoption == TASK_RUNNING || stateoption == TASK_RUNNABLE || stateoption == TASK_INTERRUPTIBLE || stateoption == TASK_UNINTERRUPTIBLE || stateoption == __TASK_STOPPED || stateoption == EXIT_ZOMBIE || stateoption == EXIT_DEAD)){
+		spin_unlock(&pstrace_global.lock);
+		return;
+	}
     spin_unlock(&pstrace_global.lock);
 
     trace_entry.cpu = task_cpu(p);
@@ -168,6 +173,7 @@ void pstrace_add(struct task_struct *p, long stateoption)
     }
 
     pstrace_buffer.counter++;
+	trace_entry.counter = pstrace_buffer.counter;
 
     spin_unlock(&pstrace_buffer.lock);
 }
