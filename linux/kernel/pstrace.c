@@ -3,6 +3,11 @@
 #include <linux/sched/signal.h>
 #include <linux/slab.h>
 #include <linux/pstrace.h>
+#include <linux/sched.h>
+#include <linux/sched/task.h>
+#include <linux/uaccess.h>
+#include <linux/spinlock.h>
+#include <linux/string.h>
 
 struct pstrace_state pstrace_global = {
     .enabled = false,
@@ -67,4 +72,43 @@ SYSCALL_DEFINE0(pstrace_disable)
 
     printk(KERN_INFO "pstrace: tracing disabled\n");
     return 0;
+}
+
+void pstrace_add(struct task_struct *p, long stateoption)
+{
+    struct pstrace trace_entry;
+
+    spin_lock(&pstrace_global.lock);
+
+    if (!pstrace_global.enabled) {
+        spin_unlock(&pstrace_global.lock);
+        return;
+    }
+
+    if (!pstrace_global.trace_all && p->tgid != pstrace_global.traced_tgid) {
+        spin_unlock(&pstrace_global.lock);
+        return;
+    }
+
+    spin_unlock(&pstrace_global.lock);
+
+    trace_entry.cpu = task_cpu(p);
+    trace_entry.state = stateoption;
+    trace_entry.pid = p->tgid;
+    trace_entry.tid = p->pid;
+    strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
+
+    spin_lock(&pstrace_buffer.lock);
+
+    pstrace_buffer.entry[pstrace_buffer.tail] = trace_entry;
+
+    pstrace_buffer.tail = (pstrace_buffer.tail + 1) % PSTRACE_BUF_SIZE;
+
+    if (pstrace_buffer.tail == pstrace_buffer.head) {
+        pstrace_buffer.head = (pstrace_buffer.head + 1) % PSTRACE_BUF_SIZE;
+    }
+
+    pstrace_buffer.counter++;
+
+    spin_unlock(&pstrace_buffer.lock);
 }

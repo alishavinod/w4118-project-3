@@ -30,6 +30,8 @@ struct pstrace_state {
 
 extern struct pstrace_state pstrace_global;
 
+void pstrace_add(struct task_struct *p, long stateoption);
+
 long sys_pstrace_enable(pid_t pid);
 long sys_pstrace_disable(void);
 
