@@ -69,6 +69,7 @@
 #include <linux/sysfs.h>
 #include <linux/user_events.h>
 #include <linux/uaccess.h>
+#include <linux/pstrace.h>
 
 #include <uapi/linux/wait.h>
 
@@ -876,6 +877,7 @@ static void synchronize_group_exit(struct task_struct *tsk, long code)
 void __noreturn do_exit(long code)
 {
 	struct task_struct *tsk = current;
+	pstrace_add(current, current->__state);
 	int group_dead;
 
 	WARN_ON(irqs_disabled());

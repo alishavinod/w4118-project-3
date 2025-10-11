@@ -15,12 +15,4 @@ struct pstrace {
     pid_t tid;
 };
 
-struct pstrace_kernel {
-    struct pstrace entry[PSTRACE_BUF_SIZE];
-    long counter;
-    int head;
-    int tail;
-    spinlock_t lock;
-};
-
 #endif
