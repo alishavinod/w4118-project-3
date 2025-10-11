@@ -25,10 +25,7 @@ struct pstrace_kernel pstrace_buffer = {
 
 SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
 {
-    struct task_struct *task;
-
     spin_lock(&pstrace_global.lock);
-
     if (pid == -1) {
         pstrace_global.trace_all = true;
         pstrace_global.enabled = true;
@@ -37,18 +34,10 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
         printk(KERN_INFO "pstrace: enabled for all processes\n");
         return 0;
     }
-
-    task = pid_task(find_vpid(pid), PIDTYPE_PID);
-    if (!task || task->tgid != pid) {
-        spin_unlock(&pstrace_global.lock);
-        printk(KERN_WARNING "pstrace: pid %d is not a thread group leader\n", pid);
-        return -ESRCH;
-    }
-
+    
     pstrace_global.trace_all = false;
     pstrace_global.traced_tgid = pid;
     pstrace_global.enabled = true;
-
     spin_unlock(&pstrace_global.lock);
 
     printk(KERN_INFO "pstrace: enabled for tgid=%d\n", pid);
@@ -80,7 +69,6 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
     if (buf)
     {
         long kcounter;
-        
         if (copy_from_user(&kcounter, counter, sizeof(long)))
             return -EFAULT;
 
@@ -156,8 +144,9 @@ void pstrace_add(struct task_struct *p, long stateoption)
     trace_entry.pid = p->tgid;
     trace_entry.tid = p->pid;
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
-
-    spin_lock(&pstrace_buffer.lock);
+    unsigned long flags;
+    
+    spin_lock_irqsave(&pstrace_buffer.lock, flags);
 
     pstrace_buffer.entry[pstrace_buffer.tail] = trace_entry;
 
@@ -169,5 +158,5 @@ void pstrace_add(struct task_struct *p, long stateoption)
 
     pstrace_buffer.counter++;
 
-    spin_unlock(&pstrace_buffer.lock);
+    spin_unlock_irqrestore(&pstrace_buffer.lock, flags);
 }

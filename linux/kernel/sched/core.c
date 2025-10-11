@@ -66,6 +66,7 @@
 #include <linux/vtime.h>
 #include <linux/wait_api.h>
 #include <linux/workqueue_api.h>
+#include <linux/pstrace.h>
 
 #ifdef CONFIG_PREEMPT_DYNAMIC
 # ifdef CONFIG_GENERIC_ENTRY
@@ -6760,9 +6761,13 @@ picked:
 					     prev->se.sched_delayed);
 
 		trace_sched_switch(preempt, prev, next, prev_state);
-
+		if(prev_state != TASK_RUNNING)
+		{
+			pstrace_add(prev, prev_state);
+		}
 		/* Also unlocks the rq: */
 		rq = context_switch(rq, prev, next, &rf);
+		pstrace_add(next, next->__state);
 	} else {
 		rq_unpin_lock(rq, &rf);
 		__balance_callbacks(rq);
