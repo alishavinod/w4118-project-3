@@ -54,6 +54,7 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
     printk(KERN_INFO "pstrace: enabled for tgid=%d\n", pid);
     return 0;
 }
+
 SYSCALL_DEFINE0(pstrace_disable)
 {
     spin_lock(&pstrace_global.lock);
@@ -71,6 +72,64 @@ SYSCALL_DEFINE0(pstrace_disable)
     spin_unlock(&pstrace_global.lock);
 
     printk(KERN_INFO "pstrace: tracing disabled\n");
+    return 0;
+}
+
+SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counter)
+{
+    if (buf)
+    {
+        long kcounter;
+        
+        if (copy_from_user(&kcounter, counter, sizeof(long)))
+            return -EFAULT;
+
+        if (kcounter < 0)
+            return -EINVAL;
+
+        if (kcounter == 0) {
+            struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
+
+            if (!copy_buf) {
+                return -ENOMEM;
+            }
+
+            spin_lock(&pstrace_buffer.lock);
+            kcounter = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
+            int index = pstrace_buffer.head;
+            
+            for(int i=0; i < kcounter; i++)
+            {
+                copy_buf[i] = pstrace_buffer.entry[index];
+                index = (index+1) % PSTRACE_BUF_SIZE;
+            }
+            spin_unlock(&pstrace_buffer.lock);
+
+            if (copy_to_user(buf, copy_buf, kcounter * sizeof(*copy_buf)))
+            {
+                kfree(copy_buf);
+                return -EFAULT;
+            }
+            if (copy_to_user(counter, &kcounter, sizeof(long)))
+            {
+                kfree(copy_buf);
+                return -EFAULT;
+            }
+            kfree(copy_buf);
+        }
+
+        return 0;
+    }
+    return -EINVAL;
+}
+
+
+SYSCALL_DEFINE0(pstrace_clear)
+{
+    spin_lock(&pstrace_buffer.lock);
+    pstrace_buffer.head = 0;
+    pstrace_buffer.tail = 0;
+    spin_unlock(&pstrace_buffer.lock);
     return 0;
 }
 

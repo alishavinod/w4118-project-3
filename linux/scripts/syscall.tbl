@@ -409,3 +409,5 @@
 466	common	removexattrat			sys_removexattrat
 467 common  pstrace_enable          sys_pstrace_enable
 468 common  pstrace_disable         sys_pstrace_disable
+469 common  pstrace_get        sys_pstrace_get
+470 common  pstrace_clear       sys_pstrace_clear
