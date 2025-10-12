@@ -8,6 +8,10 @@
 #include <linux/uaccess.h>
 #include <linux/spinlock.h>
 #include <linux/string.h>
+#include <linux/pid.h>
+#include <linux/rcupdate.h>
+#include <linux/types.h>
+#include <linux/errno.h>
 
 
 struct pstrace_state pstrace_global = {
@@ -36,6 +40,25 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
         return 0;
     }
     
+    struct task_struct *task;
+
+    rcu_read_lock();
+    task = find_task_by_vpid(pid);
+    
+    if (!task) {
+        rcu_read_unlock();
+        spin_unlock(&pstrace_global.lock);
+        return -ESRCH;
+    }
+
+    if (task->pid != task->tgid) {
+        rcu_read_unlock();
+        spin_unlock(&pstrace_global.lock);
+        return -EINVAL; // Not a thread group leader
+    }
+
+    rcu_read_unlock();
+
     pstrace_global.trace_all = false;
     pstrace_global.traced_tgid = pid;
     pstrace_global.enabled = true;

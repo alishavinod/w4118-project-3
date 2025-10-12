@@ -1,11 +1,9 @@
 #ifndef _UAPI_LINUX_PSTRACE_H
 #define _UAPI_LINUX_PSTRACE_H
 #define PSTRACE_BUF_SIZE 500
+#define TASK_RUNNABLE 0x00000003
 
 #include <linux/types.h>
-
-#define PSTRACE_ENABLE_SYSCALL 467
-#define PSTRACE_DISABLE_SYSCALL 468
 
 struct pstrace {
     int cpu;
