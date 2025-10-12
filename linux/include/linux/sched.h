@@ -99,6 +99,7 @@ struct user_event_mm;
 #define TASK_RUNNING			0x00000000
 #define TASK_INTERRUPTIBLE		0x00000001
 #define TASK_UNINTERRUPTIBLE		0x00000002
+#define TASK_RUNNABLE                  0x00000003 /*on run queue but not necesarily running*/
 #define __TASK_STOPPED			0x00000004
 #define __TASK_TRACED			0x00000008
 /* Used in tsk->exit_state: */
