@@ -162,7 +162,6 @@ void pstrace_add(struct task_struct *p, long stateoption)
     }
 
     pstrace_buffer.counter++;
-	trace_entry.counter = pstrace_buffer.counter;
 
     spin_unlock_irqrestore(&pstrace_buffer.lock, flags);
 }

@@ -474,3 +474,5 @@
 466	i386	removexattrat		sys_removexattrat
 467 i386  pstrace_enable          sys_pstrace_enable
 468 i386  pstrace_disable         sys_pstrace_disable
+469 i386  pstrace_get        sys_pstrace_get
+470 i386  pstrace_clear       sys_pstrace_clear

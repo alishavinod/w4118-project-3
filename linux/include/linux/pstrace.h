@@ -1,7 +1,7 @@
 #ifndef _LINUX_PSTRACE_H
 #define _LINUX_PSTRACE_H
 #define PSTRACE_BUF_SIZE 500
-#define TASK_RUNNABLE 0x0003; /*on run queue but not necesarily running*/ 
+#define TASK_RUNNABLE 0x0003 /*on run queue but not necesarily running*/ 
 
 #include <linux/types.h>
 #include <linux/spinlock.h>
