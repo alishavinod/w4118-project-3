@@ -5216,7 +5216,7 @@ static struct rq *finish_task_switch(struct task_struct *prev)
 	struct rq *rq = this_rq();
 	struct mm_struct *mm = rq->prev_mm;
 	unsigned int prev_state;
-
+	
 	/*
 	 * The previous task will have left us with a preempt_count of 2
 	 * because it left us after:
@@ -6715,6 +6715,13 @@ static void __sched notrace __schedule(int sched_mode)
 		}
 	} else if (!preempt && prev_state) {
 		try_to_block_task(rq, prev, prev_state);
+		long state = prev_state;
+		if(state & (TASK_INTERRUPTIBLE))
+			pstrace_add(prev, TASK_INTERRUPTIBLE);
+		else if(state & (TASK_UNINTERRUPTIBLE))
+			pstrace_add(prev, TASK_UNINTERRUPTIBLE);
+		else if(state & (__TASK_STOPPED))
+			pstrace_add(prev, __TASK_STOPPED);
 		switch_count = &prev->nvcsw;
 	}
 
@@ -6765,8 +6772,10 @@ picked:
 
 		trace_sched_switch(preempt, prev, next, prev_state);
 		/* Also unlocks the rq: */
+		long state= next->__state;
+		if(state == TASK_RUNNING)
+			pstrace_add(next, TASK_RUNNING);
 		rq = context_switch(rq, prev, next, &rf);
-		pstrace_add(next, TASK_RUNNING);
 	} else {
 		rq_unpin_lock(rq, &rf);
 		__balance_callbacks(rq);

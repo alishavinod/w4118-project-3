@@ -9,31 +9,31 @@ following states (if you inserted a call in more than one place, add another
 link on a new line below):
 
 TASK_RUNNING: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6768
+https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6776
 
 
 TASK_RUNNABLE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L4202
+https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L4337
 
 
 TASK_INTERRUPTIBLE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6765
+https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6719
 
 
 TASK_UNINTERRUPTIBLE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6765
+https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6721
 
 
 _TASK_STOPPED: 
-https://elixir.bootlin.com/linux/v6.14/source/[your answer]
+https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6723
 
 
 EXIT_ZOMBIE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/exit.c#L762
+https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L745
 
 
 EXIT_DEAD: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/exit.c#L243
+https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L243
 
 
 =================================== Q1 end ====================================
@@ -44,7 +44,8 @@ https://elixir.bootlin.com/linux/v6.15/source/kernel/exit.c#L243
 handler will change the __state field)? If your answer involves more than one
 state change, add another change on a new line below, following the same format.
 
-[STATE] -> [STATE]
+TASK_UNINTERRUPTIBLE -> TASK_RUNNABLE
+TASK_INTERRUPTIBLE -> TASK_RUNNABLE
 
 =================================== Q2 end ====================================
 
