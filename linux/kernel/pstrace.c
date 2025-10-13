@@ -37,7 +37,6 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
         pstrace_global.enabled = true;
         pstrace_global.traced_tgid = -1;
         spin_unlock(&pstrace_global.lock);
-        printk(KERN_INFO "pstrace: enabled for all processes\n");
         return 0;
     }
 
@@ -47,7 +46,6 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
         pstrace_global.enabled = true;
         pstrace_global.traced_tgid = 0; // use 0 to mark idle-task tracing
         spin_unlock(&pstrace_global.lock);
-        printk(KERN_INFO "pstrace: enabled for idle task(s)\n");
         return 0;
     }
     
@@ -59,14 +57,12 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
     if (!task) {
         rcu_read_unlock();
         spin_unlock(&pstrace_global.lock);
-        printk(KERN_INFO "pstrace: enable failed, no such pid=%d\n", pid);
         return -ESRCH;
     }
 
     if (task->pid != task->tgid) {
         rcu_read_unlock();
         spin_unlock(&pstrace_global.lock);
-        printk(KERN_INFO "pstrace: enable failed, pid=%d not a thread group leader\n", pid);
         return -EINVAL; // Not a thread group leader
     }
 
@@ -76,8 +72,6 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
     pstrace_global.traced_tgid = pid;
     pstrace_global.enabled = true;
     spin_unlock(&pstrace_global.lock);
-
-    printk(KERN_INFO "pstrace: enabled for tgid=%d\n", pid);
     return 0;
 }
 
@@ -87,7 +81,6 @@ SYSCALL_DEFINE0(pstrace_disable)
 
     if (!pstrace_global.enabled) {
         spin_unlock(&pstrace_global.lock);
-        printk(KERN_INFO "pstrace: disable called before enable (noop)\n");
         return 0;
     }
 
@@ -96,8 +89,6 @@ SYSCALL_DEFINE0(pstrace_disable)
     pstrace_global.traced_tgid = -1;
 
     spin_unlock(&pstrace_global.lock);
-
-    printk(KERN_INFO "pstrace: tracing disabled\n");
     return 0;
 }
 
@@ -143,7 +134,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
             kfree(copy_buf);
         }
 
-        return 0;
+        return kcounter;
     }
     return -EINVAL;
 }

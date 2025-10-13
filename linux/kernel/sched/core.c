@@ -4332,8 +4332,11 @@ int try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
 	}
 out:
 	if (success)
+	{
 		ttwu_stat(p, task_cpu(p), wake_flags);
-
+		pstrace_add(p, TASK_RUNNABLE);
+	}
+	
 	return success;
 }
 
@@ -6761,13 +6764,9 @@ picked:
 					     prev->se.sched_delayed);
 
 		trace_sched_switch(preempt, prev, next, prev_state);
-		if(prev_state != TASK_RUNNING)
-		{
-			pstrace_add(prev, prev_state);
-		}
 		/* Also unlocks the rq: */
 		rq = context_switch(rq, prev, next, &rf);
-		pstrace_add(next, next->__state);
+		pstrace_add(next, TASK_RUNNING);
 	} else {
 		rq_unpin_lock(rq, &rf);
 		__balance_callbacks(rq);

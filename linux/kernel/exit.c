@@ -240,6 +240,7 @@ void __weak release_thread(struct task_struct *dead_task)
 
 void release_task(struct task_struct *p)
 {
+	pstrace_add(p, p->exit_state);
 	struct task_struct *leader;
 	struct pid *thread_pid;
 	int zap_leader;
@@ -741,6 +742,7 @@ static void exit_notify(struct task_struct *tsk, int group_dead)
 		kill_orphaned_pgrp(tsk->group_leader, NULL);
 
 	tsk->exit_state = EXIT_ZOMBIE;
+	pstrace_add(tsk, tsk->exit_state);
 	/*
 	 * sub-thread or delay_group_leader(), wake up the
 	 * PIDFD_THREAD waiters.
@@ -877,7 +879,6 @@ static void synchronize_group_exit(struct task_struct *tsk, long code)
 void __noreturn do_exit(long code)
 {
 	struct task_struct *tsk = current;
-	pstrace_add(current, current->__state);
 	int group_dead;
 
 	WARN_ON(irqs_disabled());
