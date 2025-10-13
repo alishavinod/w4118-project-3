@@ -31,12 +31,23 @@ struct pstrace_kernel pstrace_buffer = {
 SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
 {
     spin_lock(&pstrace_global.lock);
+
     if (pid == -1) {
         pstrace_global.trace_all = true;
         pstrace_global.enabled = true;
         pstrace_global.traced_tgid = -1;
         spin_unlock(&pstrace_global.lock);
         printk(KERN_INFO "pstrace: enabled for all processes\n");
+        return 0;
+    }
+
+    if (pid == 0) {
+        // special case: trace the idle task (or all idle tasks)
+        pstrace_global.trace_all = false;
+        pstrace_global.enabled = true;
+        pstrace_global.traced_tgid = 0; // use 0 to mark idle-task tracing
+        spin_unlock(&pstrace_global.lock);
+        printk(KERN_INFO "pstrace: enabled for idle task(s)\n");
         return 0;
     }
     
@@ -48,12 +59,14 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
     if (!task) {
         rcu_read_unlock();
         spin_unlock(&pstrace_global.lock);
+        printk(KERN_INFO "pstrace: enable failed, no such pid=%d\n", pid);
         return -ESRCH;
     }
 
     if (task->pid != task->tgid) {
         rcu_read_unlock();
         spin_unlock(&pstrace_global.lock);
+        printk(KERN_INFO "pstrace: enable failed, pid=%d not a thread group leader\n", pid);
         return -EINVAL; // Not a thread group leader
     }
 
