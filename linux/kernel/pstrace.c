@@ -168,8 +168,8 @@ void pstrace_add(struct task_struct *p, long stateoption)
 
     trace_entry.cpu = task_cpu(p);
     trace_entry.state = stateoption;
-    trace_entry.pid = p->tgid;
-    trace_entry.tid = p->pid;
+    trace_entry.pid = p->pid;
+    trace_entry.tid = p->tgid;
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
     unsigned long flags;
     
