@@ -173,7 +173,7 @@ void pstrace_add(struct task_struct *p, long stateoption)
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
     unsigned long flags;
     
-    spin_lock_irqsave(&pstrace_buffer.lock, flags);
+    spin_lock(&pstrace_buffer.lock);
 
     pstrace_buffer.entry[pstrace_buffer.tail] = trace_entry;
 
@@ -185,5 +185,5 @@ void pstrace_add(struct task_struct *p, long stateoption)
 
     pstrace_buffer.counter++;
 
-    spin_unlock_irqrestore(&pstrace_buffer.lock, flags);
+    spin_unlock(&pstrace_buffer.lock);
 }
