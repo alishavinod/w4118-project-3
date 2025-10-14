@@ -56,7 +56,9 @@ current will change its own __state field)? If your answer involves more than
 one state change, add another change on a new line below, following the same
 format.
 
-[STATE] -> [STATE]
+TASK_RUNNING -> TASK_INTERRUPTIBLE 
+TASK_RUNNING -> TASK_UNINTERRUPTIBLE 
+TASK_RUNNING -> EXIT_ZOMBIE
 
 =================================== Q3 end ====================================
 
@@ -66,7 +68,9 @@ format.
 process calling schedule()? If your answer involves more than one state change,
 add another change on a new line below, following the same format.
 
-[STATE] -> [STATE]
+TASK_RUNNING -> TASK_INTERRUPTIBLE
+TASK_RUNNING -> TASK_UNINTERRUPTIBLE
+TASK_RUNNING -> EXIT_ZOMBIE
 
 =================================== Q4 end ====================================
 
@@ -82,55 +86,55 @@ next? For any prev or next that cannot be known from the information provided,
 indicate your answer as UNKNOWN.
 
 1150:
-prev = /* your answer */
-next = /* your answer */
+prev = UNKNOWN
+next = 1150
 
 1152:
-prev = /* your answer */
-next = /* your answer */
+prev = 1150
+next = 1152
 
 1154:
-prev = /* your answer */
-next = /* your answer */
+prev = 1152
+next = 1154
 
 1152:
-prev = /* your answer */
-next = /* your answer */
+prev = 1154
+next = 1152
 
 1150:
-prev = /* your answer */
-next = /* your answer */
+prev = 1152
+next = 1150
 
 1154:
-prev = /* your answer */
-next = /* your answer */
+prev = 1150
+next = 1154
 
 b. When each task stops running, what will be the respective PIDs for prev and
 next? For any prev or next that cannot be known from the information provided,
 indicate your answer as UNKNOWN.
 
 1150:
-prev = /* your answer */
-next = /* your answer */
+prev = 1150
+next = 1152
 
 1152:
-prev = /* your answer */
-next = /* your answer */
+prev = 1152
+next = 1154
 
 1154:
-prev = /* your answer */
-next = /* your answer */
+prev = 1154
+next = 1152
 
 1152:
-prev = /* your answer */
-next = /* your answer */
+prev = 1152
+next = 1150
 
 1150:
-prev = /* your answer */
-next = /* your answer */
+prev = 1150
+next = 1154
 
 1154:
-prev = /* your answer */
-next = /* your answer */
+prev = 1154
+next = UNKNOWN
 
 =================================== Q5 end ====================================
