@@ -25,7 +25,7 @@ struct pstrace_kernel pstrace_buffer = {
     .counter = 0,
     .head = 0,
     .tail = 0,
-    .lock = __SPIN_LOCK_UNLOCKED(pstrace_buffer.lock),
+    .lock = __RAW_SPIN_LOCK_UNLOCKED(pstrace_buffer.lock),
 };
 
 SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
@@ -110,7 +110,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
                 return -ENOMEM;
             }
 
-            spin_lock(&pstrace_buffer.lock);
+            raw_spin_lock(&pstrace_buffer.lock);
             kcounter = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
             int index = pstrace_buffer.head;
             
@@ -119,7 +119,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
                 copy_buf[i] = pstrace_buffer.entry[index];
                 index = (index+1) % PSTRACE_BUF_SIZE;
             }
-            spin_unlock(&pstrace_buffer.lock);
+            raw_spin_unlock(&pstrace_buffer.lock);
 
             if (copy_to_user(buf, copy_buf, kcounter * sizeof(*copy_buf)))
             {
@@ -142,10 +142,10 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 
 SYSCALL_DEFINE0(pstrace_clear)
 {
-    spin_lock(&pstrace_buffer.lock);
+    raw_spin_lock(&pstrace_buffer.lock);
     pstrace_buffer.head = 0;
     pstrace_buffer.tail = 0;
-    spin_unlock(&pstrace_buffer.lock);
+    raw_spin_unlock(&pstrace_buffer.lock);
     return 0;
 }
 
@@ -171,9 +171,8 @@ void pstrace_add(struct task_struct *p, long stateoption)
     trace_entry.pid = p->pid;
     trace_entry.tid = p->tgid;
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
-    unsigned long flags;
     
-    spin_lock(&pstrace_buffer.lock);
+    raw_spin_lock(&pstrace_buffer.lock);
 
     pstrace_buffer.entry[pstrace_buffer.tail] = trace_entry;
 
@@ -185,5 +184,5 @@ void pstrace_add(struct task_struct *p, long stateoption)
 
     pstrace_buffer.counter++;
 
-    spin_unlock(&pstrace_buffer.lock);
+    raw_spin_unlock(&pstrace_buffer.lock);
 }

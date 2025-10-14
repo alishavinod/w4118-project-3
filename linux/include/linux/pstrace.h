@@ -12,7 +12,7 @@ struct pstrace_kernel {
     long counter;
     int head;
     int tail;
-    spinlock_t lock;
+    raw_spinlock_t lock;
 };
 
 struct pstrace_state {
