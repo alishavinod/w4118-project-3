@@ -142,7 +142,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
             }
             kfree(copy_buf);
         } else if (kcounter > 0) {
-            long target = kcounter + PSTRACE_BUF_SIZE - 1;
+            long target = kcounter + PSTRACE_BUF_SIZE;
 
             DEFINE_WAIT(wait);
 
@@ -165,37 +165,21 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
             }
 
             finish_wait(&pstrace_buffer.wait_queue, &wait);
-           
+
             struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
             if (!copy_buf)
                 return -ENOMEM;
 
             spin_lock(&pstrace_buffer.lock);
+            int index = pstrace_buffer.head;
+            int num_to_copy = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
 
-            long begin = kcounter;
-            long end = kcounter + PSTRACE_BUF_SIZE - 1;
-            long newest = pstrace_buffer.counter;
-            long oldest = (newest > PSTRACE_BUF_SIZE) ? (newest - PSTRACE_BUF_SIZE) : 0;
-
-            if (end < oldest) {
-                spin_unlock(&pstrace_buffer.lock);
-                kfree(copy_buf);
-                if (copy_to_user(counter, &newest, sizeof(long)))
-                    return -EFAULT;
-                return 0;
+            for (int i = 0; i < num_to_copy; i++) {
+                copy_buf[i] = pstrace_buffer.entry[index];
+                index = (index + 1) % PSTRACE_BUF_SIZE;
             }
 
-            long actual_start = max(begin, oldest);
-            long actual_end = min(end, newest - 1);
-            int num_to_copy = actual_end - actual_start + 1;
-
-            for (int i = 0, count = 0; count < num_to_copy && i < PSTRACE_BUF_SIZE; i++) {
-                int index = (pstrace_buffer.head + i) % PSTRACE_BUF_SIZE;
-                if (pstrace_buffer.entry[index].entry_counter >= actual_start &&
-                    pstrace_buffer.entry[index].entry_counter <= actual_end) {
-                    copy_buf[count++] = pstrace_buffer.entry[index];
-                }
-            }
+            long final_counter = pstrace_buffer.counter;
 
             spin_unlock(&pstrace_buffer.lock);
 
@@ -204,8 +188,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
                 return -EFAULT;
             }
 
-            long updated_counter = actual_end;
-            if (copy_to_user(counter, &updated_counter, sizeof(long))) {
+            if (copy_to_user(counter, &final_counter, sizeof(long))) {
                 kfree(copy_buf);
                 return -EFAULT;
             }
@@ -250,7 +233,7 @@ void pstrace_add(struct task_struct *p, long stateoption)
     trace_entry.state = stateoption;
     trace_entry.pid = p->pid;
     trace_entry.tid = p->tgid;
-    trace_entry.entry_counter = pstrace_buffer.counter;
+    //trace_entry.entry_counter = pstrace_buffer.counter;
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
     
     spin_lock(&pstrace_buffer.lock);
