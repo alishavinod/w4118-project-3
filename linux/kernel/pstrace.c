@@ -29,6 +29,8 @@ struct pstrace_kernel pstrace_buffer = {
 
 static bool waitqueue_initialized = false;
 
+static bool was_cleared = false;
+
 static void initialize_pstrace_buffer_once(void)
 {
     if (!waitqueue_initialized) {
@@ -142,15 +144,16 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
             }
             kfree(copy_buf);
         } else if (kcounter > 0) {
-            long target = kcounter + PSTRACE_BUF_SIZE;
-
+            long target = kcounter + PSTRACE_BUF_SIZE - 1;
             DEFINE_WAIT(wait);
+            bool cleared = false;
 
             for (;;) {
                 prepare_to_wait(&pstrace_buffer.wait_queue, &wait, TASK_INTERRUPTIBLE);
 
                 spin_lock(&pstrace_buffer.lock);
-                if (pstrace_buffer.counter >= target) {
+                if (pstrace_buffer.counter >= target || was_cleared) {
+                    cleared = was_cleared;
                     spin_unlock(&pstrace_buffer.lock);
                     break;
                 }
@@ -181,6 +184,9 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 
             long final_counter = pstrace_buffer.counter;
 
+            if (was_cleared)
+                was_cleared = false;
+
             spin_unlock(&pstrace_buffer.lock);
 
             if (copy_to_user(buf, copy_buf, num_to_copy * sizeof(*copy_buf))) {
@@ -188,9 +194,11 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
                 return -EFAULT;
             }
 
-            if (copy_to_user(counter, &final_counter, sizeof(long))) {
-                kfree(copy_buf);
-                return -EFAULT;
+            if (!cleared) {
+                if (copy_to_user(counter, &final_counter, sizeof(long))) {
+                    kfree(copy_buf);
+                    return -EFAULT;
+                }
             }
 
             kfree(copy_buf);
@@ -208,6 +216,7 @@ SYSCALL_DEFINE0(pstrace_clear)
     spin_lock(&pstrace_buffer.lock);
     pstrace_buffer.head = 0;
     pstrace_buffer.tail = 0;
+    was_cleared = true;
     spin_unlock(&pstrace_buffer.lock);
     return 0;
 }
@@ -233,7 +242,6 @@ void pstrace_add(struct task_struct *p, long stateoption)
     trace_entry.state = stateoption;
     trace_entry.pid = p->pid;
     trace_entry.tid = p->tgid;
-    //trace_entry.entry_counter = pstrace_buffer.counter;
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
     
     spin_lock(&pstrace_buffer.lock);
