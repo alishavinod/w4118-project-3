@@ -5,7 +5,7 @@
 #include <linux/types.h>
 #include <linux/spinlock.h>
 #include <uapi/linux/pstrace.h>
-
+#include <linux/wait.h>
 
 struct pstrace_kernel {
     struct pstrace entry[PSTRACE_BUF_SIZE];
@@ -13,6 +13,7 @@ struct pstrace_kernel {
     int head;
     int tail;
     spinlock_t lock;
+    wait_queue_head_t wait_queue;
 };
 
 struct pstrace_state {

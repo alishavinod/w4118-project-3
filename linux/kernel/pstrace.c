@@ -28,8 +28,19 @@ struct pstrace_kernel pstrace_buffer = {
     .lock = __SPIN_LOCK_UNLOCKED(pstrace_buffer.lock),
 };
 
+static bool waitqueue_initialized = false;
+
+static void initialize_pstrace_buffer_once(void)
+{
+    if (!waitqueue_initialized) {
+        init_waitqueue_head(&pstrace_buffer.wait_queue);
+        waitqueue_initialized = true;
+    }
+}
+
 SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
 {
+    initialize_pstrace_buffer_once();
     spin_lock(&pstrace_global.lock);
 
     if (pid == -1) {
