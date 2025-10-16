@@ -108,8 +108,9 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
     if (buf)
     {
         long kcounter;
-        if (copy_from_user(&kcounter, counter, sizeof(long)))
-            return -EFAULT;
+
+        if (get_user(kcounter, counter))
+		    return -EFAULT;
 
         if (kcounter < 0)
             return -EINVAL;
@@ -132,13 +133,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
             }
             spin_unlock(&pstrace_buffer.lock);
 
-            if (copy_to_user(buf, copy_buf, kcounter * sizeof(*copy_buf)))
-            {
-                kfree(copy_buf);
-                return -EFAULT;
-            }
-            if (copy_to_user(counter, &kcounter, sizeof(long)))
-            {
+            if (put_user(kcounter, counter) || copy_to_user(buf, copy_buf, kcounter * sizeof(*copy_buf))) {
                 kfree(copy_buf);
                 return -EFAULT;
             }
@@ -195,7 +190,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
             }
 
             if (!cleared) {
-                if (copy_to_user(counter, &final_counter, sizeof(long))) {
+                if (put_user(final_counter, counter)) {
                     kfree(copy_buf);
                     return -EFAULT;
                 }
