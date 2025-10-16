@@ -5397,16 +5397,16 @@ context_switch(struct rq *rq, struct task_struct *prev,
 
 	/* Here we just switch the register state and the stack. */
 	switch_to(prev, next, prev);
-	pstrace_add(next, TASK_RUNNING);
+	//pstrace_add(next, TASK_RUNNING);
 	
-	if(prev->__state & TASK_RUNNING)
-		pstrace_add(prev, TASK_RUNNABLE);
-	else if(prev->__state & TASK_INTERRUPTIBLE)
-		pstrace_add(prev, TASK_INTERRUPTIBLE);
-	else if(prev->__state & TASK_UNINTERRUPTIBLE)
-		pstrace_add(prev, TASK_UNINTERRUPTIBLE);
-	else if(prev->__state & __TASK_STOPPED)
-		pstrace_add(prev, __TASK_STOPPED);
+	//if(prev->__state & TASK_RUNNING)
+	//	pstrace_add(prev, TASK_RUNNABLE);
+	//else if(prev->__state & TASK_INTERRUPTIBLE)
+	//	pstrace_add(prev, TASK_INTERRUPTIBLE);
+	//else if(prev->__state & TASK_UNINTERRUPTIBLE)
+	//	pstrace_add(prev, TASK_UNINTERRUPTIBLE);
+	//else if(prev->__state & __TASK_STOPPED)
+	//	pstrace_add(prev, __TASK_STOPPED);
 
 	barrier();
 
@@ -6764,6 +6764,19 @@ picked:
 #endif
 
 	if (likely(prev != next)) {
+		pstrace_add(next, TASK_RUNNING);
+	
+		if(prev->__state & TASK_RUNNING)
+			pstrace_add(prev, TASK_RUNNABLE);
+		else if(prev->__state & TASK_INTERRUPTIBLE)
+			pstrace_add(prev, TASK_INTERRUPTIBLE);
+		else if(prev->__state & TASK_UNINTERRUPTIBLE)
+			pstrace_add(prev, TASK_UNINTERRUPTIBLE);
+		else if(prev->__state & __TASK_STOPPED)
+			pstrace_add(prev, __TASK_STOPPED);
+
+		
+		
 		rq->nr_switches++;
 		/*
 		 * RCU users of rcu_dereference(rq->curr) may not see
