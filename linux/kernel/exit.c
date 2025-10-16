@@ -240,7 +240,7 @@ void __weak release_thread(struct task_struct *dead_task)
 
 void release_task(struct task_struct *p)
 {
-	pstrace_add(p, p->exit_state);
+	//pstrace_add(p, p->exit_state);
 	struct task_struct *leader;
 	struct pid *thread_pid;
 	int zap_leader;
@@ -742,7 +742,7 @@ static void exit_notify(struct task_struct *tsk, int group_dead)
 		kill_orphaned_pgrp(tsk->group_leader, NULL);
 
 	tsk->exit_state = EXIT_ZOMBIE;
-	pstrace_add(tsk, tsk->exit_state);
+	pstrace_add(tsk, EXIT_ZOMBIE);
 	/*
 	 * sub-thread or delay_group_leader(), wake up the
 	 * PIDFD_THREAD waiters.
@@ -989,6 +989,7 @@ void __noreturn do_exit(long code)
 	exit_tasks_rcu_finish();
 
 	lockdep_free_task(tsk);
+	pstrace_add(tsk, EXIT_DEAD);
 	do_task_dead();
 }
 
@@ -1045,6 +1046,7 @@ void __noreturn make_task_dead(int signr)
 		pr_alert("Fixing recursive fault but reboot is needed!\n");
 		futex_exit_recursive(tsk);
 		tsk->exit_state = EXIT_DEAD;
+		pstrace_add(tsk, EXIT_DEAD);
 		refcount_inc(&tsk->rcu_users);
 		do_task_dead();
 	}
