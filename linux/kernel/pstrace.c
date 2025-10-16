@@ -13,7 +13,6 @@
 #include <linux/types.h>
 #include <linux/errno.h>
 
-
 struct pstrace_state pstrace_global = {
     .enabled = false,
     .trace_all = false,
@@ -52,10 +51,9 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
     }
 
     if (pid == 0) {
-        // special case: trace the idle task (or all idle tasks)
         pstrace_global.trace_all = false;
         pstrace_global.enabled = true;
-        pstrace_global.traced_tgid = 0; // use 0 to mark idle-task tracing
+        pstrace_global.traced_tgid = 0;
         spin_unlock(&pstrace_global.lock);
         return 0;
     }
@@ -74,7 +72,7 @@ SYSCALL_DEFINE1(pstrace_enable, pid_t, pid)
     if (task->pid != task->tgid) {
         rcu_read_unlock();
         spin_unlock(&pstrace_global.lock);
-        return -EINVAL; // Not a thread group leader
+        return -EINVAL;
     }
 
     rcu_read_unlock();
@@ -143,6 +141,77 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
                 return -EFAULT;
             }
             kfree(copy_buf);
+        } else if (kcounter > 0) {
+            long target = kcounter + PSTRACE_BUF_SIZE - 1;
+
+            DEFINE_WAIT(wait);
+
+            for (;;) {
+                prepare_to_wait(&pstrace_buffer.wait_queue, &wait, TASK_INTERRUPTIBLE);
+
+                spin_lock(&pstrace_buffer.lock);
+                if (pstrace_buffer.counter >= target) {
+                    spin_unlock(&pstrace_buffer.lock);
+                    break;
+                }
+                spin_unlock(&pstrace_buffer.lock);
+
+                if (signal_pending(current)) {
+                    finish_wait(&pstrace_buffer.wait_queue, &wait);
+                    return -ERESTARTSYS;
+                }
+
+                schedule();
+            }
+
+            finish_wait(&pstrace_buffer.wait_queue, &wait);
+           
+            struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
+            if (!copy_buf)
+                return -ENOMEM;
+
+            spin_lock(&pstrace_buffer.lock);
+
+            long begin = kcounter;
+            long end = kcounter + PSTRACE_BUF_SIZE - 1;
+            long newest = pstrace_buffer.counter;
+            long oldest = (newest > PSTRACE_BUF_SIZE) ? (newest - PSTRACE_BUF_SIZE) : 0;
+
+            if (end < oldest) {
+                spin_unlock(&pstrace_buffer.lock);
+                kfree(copy_buf);
+                if (copy_to_user(counter, &newest, sizeof(long)))
+                    return -EFAULT;
+                return 0;
+            }
+
+            long actual_start = max(begin, oldest);
+            long actual_end = min(end, newest - 1);
+            int num_to_copy = actual_end - actual_start + 1;
+
+            for (int i = 0, count = 0; count < num_to_copy && i < PSTRACE_BUF_SIZE; i++) {
+                int index = (pstrace_buffer.head + i) % PSTRACE_BUF_SIZE;
+                if (pstrace_buffer.entry[index].entry_counter >= actual_start &&
+                    pstrace_buffer.entry[index].entry_counter <= actual_end) {
+                    copy_buf[count++] = pstrace_buffer.entry[index];
+                }
+            }
+
+            spin_unlock(&pstrace_buffer.lock);
+
+            if (copy_to_user(buf, copy_buf, num_to_copy * sizeof(*copy_buf))) {
+                kfree(copy_buf);
+                return -EFAULT;
+            }
+
+            long updated_counter = actual_end;
+            if (copy_to_user(counter, &updated_counter, sizeof(long))) {
+                kfree(copy_buf);
+                return -EFAULT;
+            }
+
+            kfree(copy_buf);
+            return num_to_copy;
         }
 
         return kcounter;
@@ -165,25 +234,23 @@ void pstrace_add(struct task_struct *p, long stateoption)
     struct pstrace trace_entry;
 
     spin_lock(&pstrace_global.lock);
-    //rcu_read_lock();
+    
     if (!pstrace_global.enabled) {
-        //rcu_read_unlock();
         spin_unlock(&pstrace_global.lock);
         return;
     }
 
-    if (!pstrace_global.trace_all && p->tgid != pstrace_global.traced_tgid) {
+    if (!pstrace_global.trace_all && (p->tgid != pstrace_global.traced_tgid)) {
         spin_unlock(&pstrace_global.lock);
-        //rcu_read_unlock();
         return;
     }
-    //rcu_read_unlock();
     spin_unlock(&pstrace_global.lock);
 
     trace_entry.cpu = task_cpu(p);
     trace_entry.state = stateoption;
     trace_entry.pid = p->pid;
     trace_entry.tid = p->tgid;
+    trace_entry.entry_counter = pstrace_buffer.counter;
     strscpy(trace_entry.comm, p->comm, sizeof(trace_entry.comm));
     
     spin_lock(&pstrace_buffer.lock);
@@ -197,7 +264,6 @@ void pstrace_add(struct task_struct *p, long stateoption)
     }
 
     pstrace_buffer.counter++;
-
+    wake_up_all(&pstrace_buffer.wait_queue);
     spin_unlock(&pstrace_buffer.lock);
-    printk(KERN_INFO "pstrace: added entry for pid %d, state %ld\n", trace_entry.pid, trace_entry.state);
 }

@@ -11,6 +11,7 @@ struct pstrace {
     long state;
     pid_t pid;
     pid_t tid;
+    long entry_counter;
 };
 
 #endif
