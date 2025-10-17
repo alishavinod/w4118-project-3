@@ -49,17 +49,30 @@ int main(int argc, char **argv)
 		goto out;
 	}
 
-	sleep(2);
-	kill(pid, SIGCONT);
-	waitpid(pid, NULL, 0);
+    sleep(2);
+    kill(pid, SIGCONT);
+    waitpid(pid, NULL, 0);
+    while(1)
+    {
+        if (waitpid(pid, NULL, WNOHANG) > 0)
+        {
+            perror("waipid");
+            break;
+        }
 
-	nr_entries = syscall(__NR_SYSCALL_PSTRACE_GET, buf, &counter);
-	if (nr_entries > 0) {
-		for (j = 0; j < nr_entries; j++) {
-			fprintf(output, "cpu=%d pid=%d tid=%d comm=%s state=%ld\n",
-				buf[j].cpu, buf[j].pid, buf[j].tid, buf[j].comm, buf[j].state);
-		}
-	}
+        nr_entries = syscall(__NR_SYSCALL_PSTRACE_GET, buf, &counter);
+        if (nr_entries <= 0) {
+            perror("pstrace_get");
+            break;
+        }
+        else if (nr_entries > 0) {
+            for (j = 0; j < nr_entries; j++) {
+                fprintf(output, "cpu=%d pid=%d tid=%d comm=%s state=%ld\n", 
+                    buf[j].cpu, buf[j].pid, buf[j].tid, buf[j].comm, buf[j].state);
+            }
+            fflush(output);
+        }
+    }
 
 out:
 	syscall(__NR_SYSCALL_PSTRACE_DISABLE);
