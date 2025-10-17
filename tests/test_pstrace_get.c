@@ -40,7 +40,7 @@ int main(void)
 	if (pid == 0) {
 		/*Child process: CPU-bound task*/
 		FILE *f = fopen("/dev/null", "w");
-		
+
 		if (!f) {
 			perror("fopen /dev/null failed");
 			exit(1);
