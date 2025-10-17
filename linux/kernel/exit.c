@@ -240,7 +240,6 @@ void __weak release_thread(struct task_struct *dead_task)
 
 void release_task(struct task_struct *p)
 {
-	//pstrace_add(p, p->exit_state);
 	struct task_struct *leader;
 	struct pid *thread_pid;
 	int zap_leader;

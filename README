@@ -9,9 +9,9 @@ Homework Assignment 3
 Contributions:
 
 Alisha Vinod
-Part 1 - returning copy of ring buffer to user sppace
+Part 1 - pstrace_get returning copy of ring buffer to user space
 Part 2 - Adding pstrace_add() to correct parts of kernel code to detect the change in states
-Part 4 - testing our pstrace
+Part 4 - Writing test program to repeatedly call pstrace
 Part 5 - Translating part 2 to written response in part 5
 
 Owen Keith
@@ -28,9 +28,19 @@ Description
 Part 1
 
 Part 2
+- Added pstrace_add function call in core.c and exit.c. We made use of next task for the currently running task and previous task for the other 3 states to track it in the schedule function. 
+- Since the task states are bit masked we used state & ACTUAL_STATE logic to check the state of the process.
+
+core.c: line: 2113, 6729 - TASK_RUNNABLE, line 6731 - TASK_INTERRUPTIBLE, line 6727: TASK_RUNNING, line 6733 - TASK_UNINTERRUPTIBLE
+line 6735 - TASK_STOPPED
+exit.c: line: 744 - EXIT_ZOMBIE, line: 991 - EXIT_DEAD
 
 Part 3
 
 Part 4
+- Implemented a test program test.c that calls seven_states.c, by calling a child process through fork. The seven_states program simulates the process to go into running, sleeping, do some disk I/O and exit. Before exiting SIGSTOP is sent to the task
+- The main test.c program calls enable with a specific pid and SIGCONT is sent to the same task. We then called pstrace_get in a while(1) to capture all the buffer entries for that pid.
+- It eventually breaks out of the loop when the process has exited using the waitpid conditon.
 
 Part 5
+- We have mentioned the line numbers corresponding to the bootlin code where we have added our pstrace_add calls and answered the questions in this part.

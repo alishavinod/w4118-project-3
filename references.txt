@@ -3,11 +3,19 @@ Part 1:
 
 1. https://docs.kernel.org/userspace-api/perf_ring_buffer.html
 
+2. https://medium.com/@charlesdobson/how-to-implement-a-simple-circular-buffer-in-c-34b7e945d30e
+
 Part 2:
 
 1. https://www.humblec.com/proccess-states-in-linux-kernel/
 
 2. https://www.science.smith.edu/~nhowe/262/oldlabs/sched.html#:~:text=In the Linux kernel%2C processes,process state is seldom used
+
+Part 4:
+
+1. https://stackoverflow.com/questions/67155369/how-to-check-if-a-process-has-been-finished
+
+2. https://stackoverflow.com/questions/3676686/how-to-find-out-when-process-exits-in-linux
 
 Part 5:
 
