@@ -1,30 +1,30 @@
-Team Members: 
+Team Members:
 
 Alisha Vinod - av3311
 Owen Keith - ock2103
 Jenny Leana Fotso Ngompe - jf3433
 
-Homework Assignment 3 
+Homework Assignment 3
 
 Contributions:
 
 Alisha Vinod
-Part 1 - returning copy of ring buffer to user sppace 
-Part 2 - Adding pstrace_add() to correct parts of kernel code to detect the change in states 
-Part 4 - testing our pstrace 
+Part 1 - returning copy of ring buffer to user sppace
+Part 2 - Adding pstrace_add() to correct parts of kernel code to detect the change in states
+Part 4 - testing our pstrace
 Part 5 - Translating part 2 to written response in part 5
 
-Owen Keith 
-Part 1 - pstrace_enable, pstrace_disable, pstrace__add 
+Owen Keith
+Part 1 - pstrace_enable, pstrace_disable, pstrace__add
 Part 3 - updating pstrace_get() system to wait for ring buffer counter to reach some value/ implementing wait queue
-part 5 - Translating part 2 to written response in part 5 
+part 5 - Translating part 2 to written response in part 5
 
-Jenny Leana Fotso Ngompe 
+Jenny Leana Fotso Ngompe
 Part 1 - implementing ring buffer
-Part 2 - Testing for specific state changes using unique sample code 
-part 5 - answering remaining written response questions 
+Part 2 - Testing for specific state changes using unique sample code
+part 5 - answering remaining written response questions
 
-Description 
+Description
 Part 1
 
 Part 2
