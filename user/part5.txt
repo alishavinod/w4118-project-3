@@ -8,27 +8,27 @@ pstrace_add() call to trace when a process's state changed to each of the
 following states (if you inserted a call in more than one place, add another
 link on a new line below):
 
-TASK_RUNNING: 
+TASK_RUNNING:
 https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
-TASK_RUNNABLE: 
+TASK_RUNNABLE:
 https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L2111
 https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
 
-TASK_INTERRUPTIBLE: 
+TASK_INTERRUPTIBLE:
 https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
-TASK_UNINTERRUPTIBLE: 
+TASK_UNINTERRUPTIBLE:
 https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
-_TASK_STOPPED: 
+_TASK_STOPPED:
 https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
-EXIT_ZOMBIE: 
+EXIT_ZOMBIE:
 https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L743
 
-EXIT_DEAD: 
+EXIT_DEAD: =
 https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L988
 https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L1044
 
@@ -52,8 +52,8 @@ current will change its own __state field)? If your answer involves more than
 one state change, add another change on a new line below, following the same
 format.
 
-TASK_RUNNING -> TASK_INTERRUPTIBLE 
-TASK_RUNNING -> TASK_UNINTERRUPTIBLE 
+TASK_RUNNING -> TASK_INTERRUPTIBLE
+TASK_RUNNING -> TASK_UNINTERRUPTIBLE
 TASK_RUNNING -> EXIT_ZOMBIE
 
 =================================== Q3 end ====================================
