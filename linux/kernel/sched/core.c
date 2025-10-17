@@ -2065,8 +2065,6 @@ unsigned long get_wchan(struct task_struct *p)
 
 void enqueue_task(struct rq *rq, struct task_struct *p, int flags)
 {
-	pstrace_add(p, TASK_RUNNABLE);
-
 	if (!(flags & ENQUEUE_NOCLOCK))
 		update_rq_clock(rq);
 
@@ -2107,17 +2105,13 @@ inline bool dequeue_task(struct rq *rq, struct task_struct *p, int flags)
 	 * and mark the task ->sched_delayed.
 	 */
 	uclamp_rq_dec(rq, p);
-	//if(p->__state & TASK_INTERRUPTIBLE)
-	//	pstrace_add(p, TASK_INTERRUPTIBLE);
-	//else if(p->__state & TASK_UNINTERRUPTIBLE)
-	//	pstrace_add(p, TASK_UNINTERRUPTIBLE);
-	//else if(p->__state & __TASK_STOPPED)
-	//	pstrace_add(p, __TASK_STOPPED);
 	return p->sched_class->dequeue_task(rq, p, flags);
 }
 
 void activate_task(struct rq *rq, struct task_struct *p, int flags)
 {
+	pstrace_add(p, TASK_RUNNABLE);
+	
 	if (task_on_rq_migrating(p))
 		flags |= ENQUEUE_MIGRATED;
 	if (flags & ENQUEUE_MIGRATED)
@@ -2141,14 +2135,7 @@ void deactivate_task(struct rq *rq, struct task_struct *p, int flags)
 	 * dequeue_task() and cleared *after* enqueue_task().
 	 */
 
-	if (dequeue_task(rq, p, flags)) {
-		//if(p->__state & TASK_INTERRUPTIBLE)
-		//	pstrace_add(p, TASK_INTERRUPTIBLE);
-		//else if(p->__state & TASK_UNINTERRUPTIBLE)
-		//	pstrace_add(p, TASK_UNINTERRUPTIBLE);
-		//else if(p->__state & __TASK_STOPPED)
-		//	pstrace_add(p, __TASK_STOPPED);
-	}
+	dequeue_task(rq, p, flags);
 }
 
 static void block_task(struct rq *rq, struct task_struct *p, int flags)
@@ -3716,8 +3703,6 @@ ttwu_stat(struct task_struct *p, int cpu, int wake_flags)
 static inline void ttwu_do_wakeup(struct task_struct *p)
 {
 	WRITE_ONCE(p->__state, TASK_RUNNING);
-	//pstrace_add here
-	//pstrace_add(p, TASK_RUNNABLE);
 	trace_sched_wakeup(p);
 }
 
@@ -4350,7 +4335,6 @@ int try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
 out:
 	if (success) {
 		ttwu_stat(p, task_cpu(p), wake_flags);
-		//pstrace_add(p, TASK_RUNNABLE);
 	}
 	return success;
 }
@@ -5393,15 +5377,6 @@ context_switch(struct rq *rq, struct task_struct *prev,
 
 	/* Here we just switch the register state and the stack. */
 	switch_to(prev, next, prev);
-	//pstrace_add(next, TASK_RUNNING);
-	//if(prev->__state & TASK_RUNNING)
-	//	pstrace_add(prev, TASK_RUNNABLE);
-	//else if(prev->__state & TASK_INTERRUPTIBLE)
-	//	pstrace_add(prev, TASK_INTERRUPTIBLE);
-	//else if(prev->__state & TASK_UNINTERRUPTIBLE)
-	//	pstrace_add(prev, TASK_UNINTERRUPTIBLE);
-	//else if(prev->__state & __TASK_STOPPED)
-	//	pstrace_add(prev, __TASK_STOPPED);
 
 	barrier();
 
@@ -6737,14 +6712,7 @@ static void __sched notrace __schedule(int sched_mode)
 			goto picked;
 		}
 	} else if (!preempt && prev_state) {
-		if (try_to_block_task(rq, prev, prev_state)) {
-			//if(prev_state & TASK_INTERRUPTIBLE)
-			//	pstrace_add(prev, TASK_INTERRUPTIBLE);
-			//else if(prev_state & TASK_UNINTERRUPTIBLE)
-			//	pstrace_add(prev, TASK_UNINTERRUPTIBLE);
-			//else if(prev_state & __TASK_STOPPED)
-			//	pstrace_add(prev, __TASK_STOPPED);
-		}
+		try_to_block_task(rq, prev, prev_state);
 		switch_count = &prev->nvcsw;
 	}
 
@@ -6804,9 +6772,6 @@ picked:
 
 		trace_sched_switch(preempt, prev, next, prev_state);
 		/* Also unlocks the rq: */
-		//long state= next->__state;
-		//if(state == TASK_RUNNING)
-			//pstrace_add(next, TASK_RUNNING);
 		rq = context_switch(rq, prev, next, &rf);
 	} else {
 		rq_unpin_lock(rq, &rf);
