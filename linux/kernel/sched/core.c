@@ -2111,7 +2111,6 @@ inline bool dequeue_task(struct rq *rq, struct task_struct *p, int flags)
 void activate_task(struct rq *rq, struct task_struct *p, int flags)
 {
 	pstrace_add(p, TASK_RUNNABLE);
-	
 	if (task_on_rq_migrating(p))
 		flags |= ENQUEUE_MIGRATED;
 	if (flags & ENQUEUE_MIGRATED)
@@ -4333,9 +4332,8 @@ int try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
 		ttwu_queue(p, cpu, wake_flags);
 	}
 out:
-	if (success) {
+	if (success)
 		ttwu_stat(p, task_cpu(p), wake_flags);
-	}
 	return success;
 }
 
