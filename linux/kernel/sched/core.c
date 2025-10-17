@@ -2141,7 +2141,7 @@ void deactivate_task(struct rq *rq, struct task_struct *p, int flags)
 	 * dequeue_task() and cleared *after* enqueue_task().
 	 */
 
-	if(dequeue_task(rq, p, flags)){
+	if (dequeue_task(rq, p, flags)) {
 		//if(p->__state & TASK_INTERRUPTIBLE)
 		//	pstrace_add(p, TASK_INTERRUPTIBLE);
 		//else if(p->__state & TASK_UNINTERRUPTIBLE)
@@ -4348,12 +4348,10 @@ int try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
 		ttwu_queue(p, cpu, wake_flags);
 	}
 out:
-	if (success)
-	{
+	if (success) {
 		ttwu_stat(p, task_cpu(p), wake_flags);
 		//pstrace_add(p, TASK_RUNNABLE);
 	}
-	
 	return success;
 }
 
@@ -5233,7 +5231,6 @@ static struct rq *finish_task_switch(struct task_struct *prev)
 	struct rq *rq = this_rq();
 	struct mm_struct *mm = rq->prev_mm;
 	unsigned int prev_state;
-	
 	/*
 	 * The previous task will have left us with a preempt_count of 2
 	 * because it left us after:
@@ -5297,7 +5294,6 @@ static struct rq *finish_task_switch(struct task_struct *prev)
 		membarrier_mm_sync_core_before_usermode(mm);
 		mmdrop_lazy_tlb_sched(mm);
 	}
-	
 	if (unlikely(prev_state == TASK_DEAD)) {
 		if (prev->sched_class->task_dead)
 			prev->sched_class->task_dead(prev);
@@ -5398,7 +5394,6 @@ context_switch(struct rq *rq, struct task_struct *prev,
 	/* Here we just switch the register state and the stack. */
 	switch_to(prev, next, prev);
 	//pstrace_add(next, TASK_RUNNING);
-	
 	//if(prev->__state & TASK_RUNNING)
 	//	pstrace_add(prev, TASK_RUNNABLE);
 	//else if(prev->__state & TASK_INTERRUPTIBLE)
@@ -6742,7 +6737,7 @@ static void __sched notrace __schedule(int sched_mode)
 			goto picked;
 		}
 	} else if (!preempt && prev_state) {
-		if(try_to_block_task(rq, prev, prev_state)){
+		if (try_to_block_task(rq, prev, prev_state)) {
 			//if(prev_state & TASK_INTERRUPTIBLE)
 			//	pstrace_add(prev, TASK_INTERRUPTIBLE);
 			//else if(prev_state & TASK_UNINTERRUPTIBLE)
@@ -6750,7 +6745,6 @@ static void __sched notrace __schedule(int sched_mode)
 			//else if(prev_state & __TASK_STOPPED)
 			//	pstrace_add(prev, __TASK_STOPPED);
 		}
-		
 		switch_count = &prev->nvcsw;
 	}
 
@@ -6765,18 +6759,14 @@ picked:
 
 	if (likely(prev != next)) {
 		pstrace_add(next, TASK_RUNNING);
-	
-		if(prev->__state & TASK_RUNNING)
+		if (prev->__state & TASK_RUNNING)
 			pstrace_add(prev, TASK_RUNNABLE);
-		else if(prev->__state & TASK_INTERRUPTIBLE)
+		else if (prev->__state & TASK_INTERRUPTIBLE)
 			pstrace_add(prev, TASK_INTERRUPTIBLE);
-		else if(prev->__state & TASK_UNINTERRUPTIBLE)
+		else if (prev->__state & TASK_UNINTERRUPTIBLE)
 			pstrace_add(prev, TASK_UNINTERRUPTIBLE);
-		else if(prev->__state & __TASK_STOPPED)
+		else if (prev->__state & __TASK_STOPPED)
 			pstrace_add(prev, __TASK_STOPPED);
-
-		
-		
 		rq->nr_switches++;
 		/*
 		 * RCU users of rcu_dereference(rq->curr) may not see

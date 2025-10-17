@@ -6,11 +6,11 @@
 #include <linux/types.h>
 
 struct pstrace {
-    int cpu;
-    char comm[16];
-    long state;
-    pid_t pid;
-    pid_t tid;
+	int cpu;
+	char comm[16];
+	long state;
+	pid_t pid;
+	pid_t tid;
 };
 
 #endif
