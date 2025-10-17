@@ -9,32 +9,28 @@ following states (if you inserted a call in more than one place, add another
 link on a new line below):
 
 TASK_RUNNING: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6776
-
+https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
 TASK_RUNNABLE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L4337
+https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L2111
+https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
 
 TASK_INTERRUPTIBLE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6719
-
+https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
 TASK_UNINTERRUPTIBLE: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6721
-
+https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
 _TASK_STOPPED: 
-https://elixir.bootlin.com/linux/v6.15/source/kernel/sched/core.c#L6723
-
+https://elixir.bootlin.com/linux/v6.14/source/kernel/sched/core.c#L6727
 
 EXIT_ZOMBIE: 
-https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L745
-
+https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L743
 
 EXIT_DEAD: 
-https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L243
-
+https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L988
+https://elixir.bootlin.com/linux/v6.14/source/kernel/exit.c#L1044
 
 =================================== Q1 end ====================================
 
