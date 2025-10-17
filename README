@@ -1,14 +1,36 @@
-This file should contain:
+Team Members: 
 
--	Name & UNI for all group members
--	Homework assignment number
--	How/what each group member contributed to the submission
--	Description for each part
+Alisha Vinod - av3311
+Owen Keith - ock2103
+Jenny Leana Fotso Ngompe - jf3433
 
-The description should indicate whether your solution for the part is working
-or not, the files you modified/added for your solution, and how you tested any
-code written for the part.
+Homework Assignment 3 
 
-You may also want to include anything else you would like to communicate to
-the grader, such as extra functionality you implemented or how you tried to
-fix your non-working code.
+Contributions:
+
+Alisha Vinod
+Part 1 - returning copy of ring buffer to user sppace 
+Part 2 - Adding pstrace_add() to correct parts of kernel code to detect the change in states 
+Part 4 - testing our pstrace 
+Part 5 - Translating part 2 to written response in part 5
+
+Owen Keith 
+Part 1 - pstrace_enable, pstrace_disable, pstrace__add 
+Part 3 - updating pstrace_get() system to wait for ring buffer counter to reach some value/ implementing wait queue
+part 5 - Translating part 2 to written response in part 5 
+
+Jenny Leana Fotso Ngompe 
+Part 1 - implementing ring buffer
+Part 2 - Testing for specific state changes using unique sample code 
+part 5 - answering remaining written response questions 
+
+Description 
+Part 1
+
+Part 2
+
+Part 3
+
+Part 4
+
+Part 5
