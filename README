@@ -26,16 +26,24 @@ part 5 - answering remaining written response questions
 
 Description
 Part 1
+- Implemented the foundational system calls pstrace_enable(), pstrace_disable(), and pstrace_get() to establish user‑space access to kernel‑space tracing functionality.
+- Designed and initialized the ring buffer data structure to store up to 500 pstrace entries, using head, tail, and a global counter to manage circular indexing and entry eviction once the buffer is full.
+- Added synchronization through spinlocks to protect concurrent access to the buffer and global state, ensuring thread‑safe reads and writes across processes.
+- Implemented the logic for pstrace_get() to copy the contents of the ring buffer into user space when counter == 0, providing a snapshot of all valid trace entries currently stored.
 
 Part 2
 - Added pstrace_add function call in core.c and exit.c. We made use of next task for the currently running task and previous task for the other 3 states to track it in the schedule function. 
 - Since the task states are bit masked we used state & ACTUAL_STATE logic to check the state of the process.
 
-core.c: line: 2113, 6729 - TASK_RUNNABLE, line 6731 - TASK_INTERRUPTIBLE, line 6727: TASK_RUNNING, line 6733 - TASK_UNINTERRUPTIBLE
-line 6735 - TASK_STOPPED
-exit.c: line: 744 - EXIT_ZOMBIE, line: 991 - EXIT_DEAD
+core.c: line: 2111, 6727 - TASK_RUNNABLE, line 6727 - TASK_INTERRUPTIBLE, line 6727: TASK_RUNNING, line 6727 - TASK_UNINTERRUPTIBLE
+line 6727 - TASK_STOPPED
+exit.c: line: 743 - EXIT_ZOMBIE, line: 988, 1044 - EXIT_DEAD
 
 Part 3
+- Implemented a manual blocking wait loop using prepare_to_wait() and schedule() to suspend the calling process when the ring buffer does not yet contain the full set of 500 requested records. The loop continuously checks if the buffer’s global counter has reached the target threshold or if the buffer has been cleared. If neither condition is met, the process sleeps until woken by schedule() and later re-checks the condition. This ensures the process does not spin.
+- Ensured proper synchronization using spin_lock() to protect access to shared buffer structures (counter, head, tail, etc.) during critical sections of trace retrieval.
+- Handled edge cases such as full eviction, partial availability, and buffer clearing, while correctly updating *counter in user space with the final counter value corresponding to the last trace entry returned.
+- Implemented logic to wake up blocked pstrace_get() calls when new trace entries are added or pstrace_clear() is called, using wake_up_all() on the shared wait queue.
 
 Part 4
 - Implemented a test program test.c that calls seven_states.c, by calling a child process through fork. The seven_states program simulates the process to go into running, sleeping, do some disk I/O and exit. Before exiting SIGSTOP is sent to the task
