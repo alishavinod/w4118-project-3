@@ -25,3 +25,27 @@ Part 5:
 
 Jenny Leana Fotso Ngompe
 jf3433
+
+1. https://chatgpt.com/share/68f2fd9d-548c-8011-b936-2756d6fa71ca
+   Main chat I used for researching concepts for HW3. Mostly used to review textbook, checking which parts were outdated.
+
+2. https://chatgpt.com/share/68f2fe1e-91e4-8011-88cb-cb70d72e8eda
+   The other ChatGPT convo I had for this HW. Explored core.c and exit.c.
+
+3. https://www.youtube.com/watch?v=9kUkI7OoP6g
+   Video I watched to see some wait queues for part 3.
+
+4. https://www.youtube.com/watch?v=cSLacWG36Ow
+   Watched this video about spin locks
+
+5. https://stackoverflow.com/questions/19335061/linux-kernel-wait-queues
+   Read for part 3
+
+6. https://cs4118.github.io/www/2023-1/lect/10-run-wait-queues.html
+   Learning about run queues, I probably dont need to include this cause it's cs4118
+
+7. https://unix.stackexchange.com/questions/408208/why-must-a-process-in-task-interruptible-state-that-is-preempted-stay-in-run-que
+   More about rq
+
+Owen Keith
+ock2103
