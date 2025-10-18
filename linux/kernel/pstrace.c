@@ -114,7 +114,9 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 
 		if (kcounter == 0) {
 
-			struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
+			struct pstrace *copy_buf =
+					kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
+
 			if (!copy_buf)
 				return -ENOMEM;
 
@@ -123,12 +125,14 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 
 			spin_lock(&pstrace_buffer.lock);
 
-			valid_entries = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
+			valid_entries = (pstrace_buffer.tail - pstrace_buffer.head
+							+ PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
 			if (valid_entries == 0 && pstrace_buffer.counter > 0)
 				valid_entries = PSTRACE_BUF_SIZE;
 
 			for (int i = 0; i < valid_entries; i++) {
 				int index = (pstrace_buffer.head + i) % PSTRACE_BUF_SIZE;
+
 				copy_buf[i] = pstrace_buffer.entry[index];
 			}
 
@@ -154,7 +158,8 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 			bool cleared = false;
 
 			for (;;) {
-				prepare_to_wait(&pstrace_buffer.wait_queue, &wait, TASK_INTERRUPTIBLE);
+				prepare_to_wait(&pstrace_buffer.wait_queue,
+								&wait, TASK_INTERRUPTIBLE);
 
 				spin_lock(&pstrace_buffer.lock);
 				if (pstrace_buffer.counter >= target || was_cleared) {
@@ -174,13 +179,17 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 
 			finish_wait(&pstrace_buffer.wait_queue, &wait);
 
-			struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
+			struct pstrace *copy_buf =
+					kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
+
 			if (!copy_buf)
 				return -ENOMEM;
 
 			spin_lock(&pstrace_buffer.lock);
 
-			int valid_entries = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
+			int valid_entries = (pstrace_buffer.tail - pstrace_buffer.head
+						+ PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
+
 			if (valid_entries == 0 && pstrace_buffer.counter > 0)
 				valid_entries = PSTRACE_BUF_SIZE;
 
@@ -204,6 +213,7 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 			for (long c = start; c <= end; c++) {
 				int offset = c - head_counter;
 				int index = (pstrace_buffer.head + offset) % PSTRACE_BUF_SIZE;
+
 				copy_buf[num_to_copy++] = pstrace_buffer.entry[index];
 			}
 
