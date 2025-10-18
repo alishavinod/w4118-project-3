@@ -113,42 +113,51 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 			return -EINVAL;
 
 		if (kcounter == 0) {
-			struct pstrace *copy_buf =
-				kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
 
+			struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
 			if (!copy_buf)
 				return -ENOMEM;
 
-			spin_lock(&pstrace_buffer.lock);
-			kcounter =
-				(pstrace_buffer.tail - pstrace_buffer.head +
-				PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
-			int index = pstrace_buffer.head;
+			int valid_entries;
+			long final_counter;
 
-			for (int i = 0; i < kcounter; i++) {
+			spin_lock(&pstrace_buffer.lock);
+
+			valid_entries = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
+			if (valid_entries == 0 && pstrace_buffer.counter > 0)
+				valid_entries = PSTRACE_BUF_SIZE;
+
+			for (int i = 0; i < valid_entries; i++) {
+				int index = (pstrace_buffer.head + i) % PSTRACE_BUF_SIZE;
 				copy_buf[i] = pstrace_buffer.entry[index];
-				index = (index+1) % PSTRACE_BUF_SIZE;
 			}
+
+			final_counter = pstrace_buffer.counter;
+
 			spin_unlock(&pstrace_buffer.lock);
 
-			if (put_user(kcounter, counter) ||
-				copy_to_user(buf, copy_buf, kcounter * sizeof(*copy_buf))) {
+			if (copy_to_user(buf, copy_buf, valid_entries * sizeof(*copy_buf))) {
 				kfree(copy_buf);
 				return -EFAULT;
 			}
+
+			if (put_user(final_counter, counter)) {
+				kfree(copy_buf);
+				return -EFAULT;
+			}
+
 			kfree(copy_buf);
+			return valid_entries;
 		} else if (kcounter > 0) {
 			long target = kcounter + PSTRACE_BUF_SIZE - 1;
 			DEFINE_WAIT(wait);
 			bool cleared = false;
 
-			// --- WAIT UNTIL FULL WINDOW AVAILABLE OR CLEARED ---
 			for (;;) {
-				prepare_to_wait(&pstrace_buffer.wait_queue,
-					&wait, TASK_INTERRUPTIBLE);
+				prepare_to_wait(&pstrace_buffer.wait_queue, &wait, TASK_INTERRUPTIBLE);
 
 				spin_lock(&pstrace_buffer.lock);
-				if (pstrace_buffer.counter > target || was_cleared) {
+				if (pstrace_buffer.counter >= target || was_cleared) {
 					cleared = was_cleared;
 					spin_unlock(&pstrace_buffer.lock);
 					break;
@@ -165,66 +174,51 @@ SYSCALL_DEFINE2(pstrace_get, struct pstrace __user *, buf, long __user *, counte
 
 			finish_wait(&pstrace_buffer.wait_queue, &wait);
 
-			struct pstrace *copy_buf =
-				kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
-
+			struct pstrace *copy_buf = kmalloc(PSTRACE_BUF_SIZE * sizeof(*copy_buf), GFP_KERNEL);
 			if (!copy_buf)
 				return -ENOMEM;
 
 			spin_lock(&pstrace_buffer.lock);
 
-			// Compute earliest available record's counter (head)
-			int valid_entries =
-				(pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE)
-				% PSTRACE_BUF_SIZE;
-			long head_counter = pstrace_buffer.counter - valid_entries;
+			int valid_entries = (pstrace_buffer.tail - pstrace_buffer.head + PSTRACE_BUF_SIZE) % PSTRACE_BUF_SIZE;
+			if (valid_entries == 0 && pstrace_buffer.counter > 0)
+				valid_entries = PSTRACE_BUF_SIZE;
+
 			long current_counter = pstrace_buffer.counter;
+			long head_counter = current_counter - valid_entries;
 
-			// --- FULLY EVICTED CASE ---
 			if (target < head_counter) {
-				// All requested records are gone — update counter and return 0
 				spin_unlock(&pstrace_buffer.lock);
-
-				if (copy_to_user(counter, &current_counter, sizeof(long))) {
+				if (put_user(current_counter, counter)) {
 					kfree(copy_buf);
 					return -EFAULT;
 				}
-
 				kfree(copy_buf);
 				return 0;
 			}
 
-			// --- PARTIAL OR FULLY AVAILABLE CASE ---
 			long start = max(kcounter, head_counter);
-			long end   = min(kcounter + PSTRACE_BUF_SIZE - 1, current_counter - 1);
-
+			long end = min(target, current_counter - 1);
 			int num_to_copy = 0;
 
 			for (long c = start; c <= end; c++) {
-				int index = c % PSTRACE_BUF_SIZE;
-
+				int offset = c - head_counter;
+				int index = (pstrace_buffer.head + offset) % PSTRACE_BUF_SIZE;
 				copy_buf[num_to_copy++] = pstrace_buffer.entry[index];
 			}
 
-			long final_counter = pstrace_buffer.counter;
-
-			if (was_cleared)
-				was_cleared = false;
+			long final_counter = cleared ? current_counter : target;
 
 			spin_unlock(&pstrace_buffer.lock);
 
-			// Copy trace data to user buffer
 			if (copy_to_user(buf, copy_buf, num_to_copy * sizeof(*copy_buf))) {
 				kfree(copy_buf);
 				return -EFAULT;
 			}
 
-			// Update user counter if not cleared
-			if (!cleared) {
-				if (put_user(final_counter, counter)) {
-					kfree(copy_buf);
-					return -EFAULT;
-				}
+			if (put_user(final_counter, counter)) {
+				kfree(copy_buf);
+				return -EFAULT;
 			}
 
 			kfree(copy_buf);
